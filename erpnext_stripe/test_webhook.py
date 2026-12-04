@@ -10,10 +10,11 @@ from erpnext_stripe.handlers import invoice_finalized
 
 
 class TestWebhook(unittest.TestCase):
-	def dispatch(self, callback, secret="configured", payload=None):
+	def dispatch(self, callback, api_key="configured-key", webhook_secret="configured-secret", payload=None):
 		event = {"type": "customer.created"}
 		settings = Mock()
-		settings.get_password.side_effect = lambda field, **kwargs: secret
+		credentials = {"api_key": api_key, "webhook_secret": webhook_secret}
+		settings.get_password.side_effect = lambda field, **kwargs: credentials[field]
 		response = {}
 		with (
 			patch.object(
@@ -45,12 +46,22 @@ class TestWebhook(unittest.TestCase):
 		self.assertNotIn("http_status_code", response)
 		db.rollback.assert_not_called()
 
-	def test_missing_configuration_never_dispatches_unsigned_event(self):
+	def assert_configuration_rejected(self, **credentials):
 		callback = Mock()
-		result, response, _db = self.dispatch(callback, secret=None)
+		result, response, db = self.dispatch(callback, **credentials)
 		self.assertFalse(result["success"])
 		self.assertEqual(response["http_status_code"], 503)
 		callback.assert_not_called()
+		db.savepoint.assert_not_called()
+
+	def test_missing_api_key_never_dispatches_event(self):
+		self.assert_configuration_rejected(api_key=None)
+
+	def test_missing_webhook_secret_never_dispatches_unsigned_event(self):
+		self.assert_configuration_rejected(webhook_secret=None)
+
+	def test_missing_both_credentials_never_dispatches_event(self):
+		self.assert_configuration_rejected(api_key=None, webhook_secret=None)
 
 	def test_invalid_json_returns_client_error(self):
 		result, response, _db = self.dispatch(Mock(), payload="{")
