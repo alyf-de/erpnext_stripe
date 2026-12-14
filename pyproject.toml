@@ -2,7 +2,7 @@
 name = "erpnext_stripe"
 authors = [{ name = "ALYF GmbH", email = "hallo@alyf.de" }]
 description = "Sync Customers, Items and Invoices from Stripe to ERPNext"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
@@ -24,7 +24,7 @@ erpnext = ">=15.115.0,<16.0.0"
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["F", "E", "W", "I", "UP", "B", "RUF"]
