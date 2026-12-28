@@ -136,13 +136,11 @@ before_uninstall = "erpnext_stripe.uninstall.before_uninstall"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Sales Invoice": {
+		"before_validate": "erpnext_stripe.sales_invoice.disable_einvoice",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
